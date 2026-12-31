@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영어 단어장 80</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#dfe3ea;color:#17202e;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+nav{position:sticky;top:0;z-index:2;background:#1f3a5f;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #fff;border-radius:6px;background:transparent;color:#fff;cursor:pointer}
+button.on{background:#fff;color:#1f3a5f;font-weight:700}
+#pdf{background:#ffd54a;border-color:#ffd54a;color:#17202e;font-weight:700}
+.page{width:210mm;height:296mm;margin:16px auto;padding:10mm 12mm;background:#fff;overflow:hidden}
+h1{font-size:16px;color:#1f3a5f;display:flex;justify-content:space-between;align-items:end;height:9mm;padding-bottom:2mm;border-bottom:2px solid #1f3a5f}
+h1 span{font-size:12px;font-weight:400}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+td{height:6.55mm;border-bottom:1px solid #c5ccd8;padding:0 2mm;white-space:nowrap;overflow:hidden}
+td:first-child{width:11mm;text-align:center;color:#6b7688;font-size:11px}
+td:nth-child(2){width:78mm;font-weight:600;border-right:1px solid #c5ccd8}
+.words td:nth-child(3) span,.means td:nth-child(2) span{visibility:hidden}
+.words td:nth-child(3),.means td:nth-child(2){cursor:pointer}
+td.show span{visibility:visible!important}
+@media print{@page{size:A4 portrait;margin:0}body{background:#fff}nav{display:none}
+.page{margin:0;zoom:1!important;break-after:page}.page:last-child{break-after:auto}}
+</style></head><body>
+<nav>
+<button data-m="" class="on">전체 보기</button><button data-m="words">단어만</button><button data-m="means">뜻만</button>
+<button id="mix">랜덤 섞기</button><button id="reset">원래 순서</button><button id="pdf">PDF 내보내기</button>
+</nav>
+<main id="book"></main>
+<script>
+const W=[["broader questions", "더 폭넓은 질문"], ["bigger picture", "더 큰 그림, 전체적인 상황"], ["insights into", "~에 대한 통찰"], ["interdisciplinary efforts", "학제 간 노력"], ["bridge gaps", "간극을 메우다"], ["pioneer new ways", "새로운 방법을 개척하다"], ["non-empirical approach", "비실증적 접근법"], ["validate concepts", "개념을 입증하다"], ["empirical findings", "실증적 연구 결과"], ["internal narratives", "내면의 이야기"], ["shape beliefs and opinions", "신념과 의견을 형성하다"], ["deeply rooted", "깊이 뿌리박힌"], ["memorability", "기억에 잘 남는 성질"], ["persuasiveness", "설득력"], ["facts and anecdotes", "사실과 일화"], ["predominant incumbent", "우세한 기존의 것(기득권자)"], ["new challenger", "새로운 도전자"], ["make sense of", "~을 이해하다"], ["model of reality", "현실의 모형"], ["internal to itself", "그 자체 내부에 있는"], ["external reality", "외부 현실"], ["bodily space", "신체 공간"], ["avatar", "아바타, 분신"], ["potential actions", "잠재적 행동"], ["perceive", "지각하다, 인식하다"], ["perceptual field", "지각의 장(영역)"], ["feedback loop", "피드백 순환 고리"], ["one step removed", "한 단계 떨어진"], ["performing arts", "공연 예술"], ["distinct category", "별개의 범주"], ["mass distribution", "대량 유통"], ["expertly staged", "노련하게 연출된"], ["unfold", "펼쳐지다, 전개되다"], ["engage audiences", "관객을 몰입시키다"], ["cognitively and emotionally", "인지적, 정서적으로"], ["on the spot", "현장에서, 즉석에서"], ["shared enjoyment", "함께 누리는 즐거움"], ["economically unstable", "경제적으로 불안정한"], ["retain fascination", "매력을 유지하다"], ["experiential", "경험적인, 체험의"], ["history of dress", "복식의 역사"], ["textiles", "직물, 옷감"], ["actual garments", "실제 의복"], ["uninterrupted flow of evidence", "끊김 없는 증거의 흐름"], ["time-span", "기간"], ["source material", "원자료, 사료"], ["surviving dress", "현존하는 옷"], ["artefacts", "인공 유물"], ["decorative art", "장식 미술"], ["fluid rather than static", "고정되지 않고 유동적인"], ["frozen on a display figure", "전시용 인체 모형에 고정된"], ["curating collections", "소장품을 관리·기획하기"], ["costume", "의상, 복식"], ["intellectually lifeless", "지적으로 생기 없는"], ["illustrative examples", "설명에 도움이 되는 예시"], ["garment was worn", "옷이 착용되었다"], ["historic dress", "역사적 복식"], ["be absorbed in", "~에 몰두하다"], ["earbuds", "(귀에 꽂는) 이어폰"], ["be concerned about", "~을 걱정하다"], ["grow distant from", "~와 멀어지다"], ["set up", "마련하다, 설치하다"], ["brightened at the suggestion", "그 제안에 표정이 밝아졌다"], ["eternal life", "영생"], ["end up -ing", "결국 ~하게 되다"], ["barista", "바리스타"], ["eyes sparkling", "눈을 반짝이며"], ["conversation grew lively", "대화가 활기를 띠었다"], ["feel reconnected with", "~와 다시 연결된 느낌이 들다"], ["look forward to", "~을 고대하다"], ["scan the shelves", "책장을 훑어보다"], ["endless titles", "끝없이 많은 책"], ["in particular", "특히"], ["genre", "장르"], ["check out a book", "(도서관에서) 책을 대출하다"], ["shake one's head", "고개를 가로젓다"], ["all semester", "학기 내내"], ["persuasion", "설득"], ["reluctantly agree", "마지못해 동의하다"], ["deep down", "마음속 깊은 곳에서"]];
+const book=document.getElementById('book');
+function draw(list){
+  book.innerHTML=[0,1].map(p=>'<section class="page"><h1>영어 단어장<span>이름 ____________　'+(p+1)+' / 2</span></h1><table>'+
+    list.slice(p*40,p*40+40).map((x,i)=>'<tr><td>'+(p*40+i+1)+'</td><td><span>'+x[0]+'</span></td><td><span>'+x[1]+'</span></td></tr>').join('')+
+    '</table></section>').join('');
+  fit();
+}
+function fit(){document.querySelectorAll('.page').forEach(e=>e.style.zoom=Math.min(1,(innerWidth-12)/794));}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));
+  book.className=b.dataset.m;
+  document.querySelectorAll('.show').forEach(t=>t.classList.remove('show'));
+});
+document.getElementById('mix').onclick=()=>{
+  const a=W.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  draw(a);
+};
+document.getElementById('reset').onclick=()=>draw(W);
+document.getElementById('pdf').onclick=()=>window.print();
+book.onclick=e=>{const t=e.target.closest('td');if(t&&book.className)t.classList.toggle('show');};
+addEventListener('resize',fit);
+draw(W);
+</script></body></html>
