@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 학습 달력</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#dfe3ea;color:#1d2433}
+.bar{position:sticky;top:0;z-index:5;background:#1f2a44;color:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.bar button,.bar label.btn{border:1px solid #5b6784;background:transparent;color:#fff;border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
+.bar button.on{background:#ffd75e;color:#1f2a44;border-color:#ffd75e;font-weight:700}
+.bar .sw{width:24px;height:24px;padding:0;border-radius:50%;color:#333;border:2px solid #fff}
+.bar .sw.on{outline:3px solid #ffd75e}
+#custom{width:34px;height:26px;border:0;background:none;cursor:pointer}
+.page{width:297mm;height:209mm;margin:14px auto;padding:8mm;background:#fff;display:flex;flex-direction:column}
+h1{font-size:24px;margin-bottom:6px;display:flex;align-items:baseline;gap:10px}
+h1 small{font-size:13px;font-weight:400;color:#6b7488}
+.week,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.week div{text-align:center;font-size:12px;font-weight:700;padding:4px;border-top:2px solid #1f2a44;border-bottom:1px solid #1f2a44}
+.grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);border-left:1px solid #c3c9d5}
+.cell{border-right:1px solid #c3c9d5;border-bottom:1px solid #c3c9d5;padding:3px 4px;overflow:auto;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.sat{color:#2457c5}.sun{color:#c83737}
+.add,.del{border:0;background:none;cursor:pointer;color:#8a93a6;opacity:0}
+.add{font-size:16px;line-height:14px}
+.cell:hover .add,.item:hover .del,.add:focus,.del:focus{opacity:1}
+.item{display:flex;align-items:flex-start;gap:3px;font-size:10.5px;line-height:1.35}
+.item input{width:11px;height:11px;margin-top:1px;flex:none;cursor:pointer}
+.text{flex:1;min-width:0;outline:none;overflow-wrap:anywhere}
+.text:focus{background:#fff6c9}
+.item input:checked+.text{text-decoration:line-through;color:#8a93a6}
+body.paint .cell{cursor:crosshair}
+@media (hover:none){.add,.del{opacity:.6}}
+@page{size:A4 landscape;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .bar,.add,.del{display:none!important}
+  .page{zoom:1!important;margin:0 auto;break-after:page}
+  .page:last-child{break-after:auto}
+  .cell{overflow:hidden}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="row" id="tabs"></div>
+  <div class="row" id="colors"><span>배경색</span></div>
+  <div class="row">
+    <button id="pageBg">이 달 전체에 색 적용</button>
+    <button onclick="print()">인쇄 / PDF 저장</button>
+    <button id="export">백업 저장</button>
+    <label class="btn">백업 불러오기<input type="file" id="import" accept=".json" hidden></label>
+  </div>
+  <div id="msg">색을 고르고 날짜 칸을 클릭하면 칠해집니다. 색을 다시 누르면 해제됩니다.</div>
+</div>
+<main id="main"></main>
+<script>
+const KEY='cal2027';
+const day=(tasks)=>({items:tasks.map(t=>({t,done:false}))});
+function seed(){
+  const d={};
+  const set=(n,exam,m,bi=true,eon='언매')=>{
+    const list=[];
+    if(exam) list.push('국어: '+exam+' 학평');
+    list.push((exam?'':'국어: ')+'매삼문 '+m+'일차');
+    if(bi) list.push('매삼비');
+    list.push(eon);
+    d['2027-01-'+String(n).padStart(2,'0')]=day(list);
+  };
+  set(8,'2024 고2 3월','1');
+  d['2027-01-08'].items.unshift({t:'텐투텐 시작 →',done:false});
+  set(10,'','2·3');
+  set(11,'2025 고2 3월','4');
+  set(12,'','5');
+  set(13,'2026 고2 3월','6');
+  set(14,'','8',true,'언매 (7일차)');
+  set(15,'2024 고2 6월','9');
+  set(17,'','10·11');
+  set(18,'2025 고2 6월','12',false);
+  set(19,'','13',false);
+  set(20,'2026 고2 6월','15',true,'언매 (13일차)');
+  set(21,'','16');
+  set(22,'2024 고2 9월','17');
+  set(24,'','18·19');
+  set(25,'2025 고2 9월','20');
+  set(26,'','22',true,'언매 (19일차)');
+  set(27,'2026 고2 9월','23');
+  set(28,'','24');
+  set(29,'2023 고2 11월','25');
+  set(31,'','26·27');
+  return {days:d,pages:{}};
+}
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!data.days) data=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){document.getElementById('msg').textContent='자동 저장이 안 됩니다. "백업 저장"을 눌러 주세요.'}};
+
+let month=1, color=null;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const get=k=>data.days[k]||(data.days[k]={items:[]});
+
+function itemEl(k,it){
+  const row=el('div','item'),box=el('input'),txt=el('span','text',it.t),del=el('button','del','×');
+  box.type='checkbox';box.checked=it.done;
+  box.onchange=()=>{it.done=box.checked;save()};
+  txt.contentEditable='true';
+  txt.oninput=()=>{it.t=txt.textContent;save()};
+  txt.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();txt.blur()}};
+  txt.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+  del.title='삭제';
+  del.onclick=()=>{const a=get(k).items;a.splice(a.indexOf(it),1);row.remove();save()};
+  row.append(box,txt,del);
+  return row;
+}
+function pageEl(m){
+  const page=el('section','page');
+  page.style.background=data.pages[m]||'#ffffff';
+  const h=el('h1','',m+'월');h.append(el('small','','2027년'));
+  const week=el('div','week'),grid=el('div','grid');
+  ['일','월','화','수','목','금','토'].forEach((w,i)=>week.append(el('div',i==0?'sun':i==6?'sat':'',w)));
+  const offset=new Date(2027,m-1,1).getDay(), last=new Date(2027,m,0).getDate();
+  const total=Math.ceil((offset+last)/7)*7;
+  for(let i=0;i<total;i++){
+    const n=i-offset+1,cell=el('div','cell');
+    if(n>=1&&n<=last){
+      const k=`2027-${String(m).padStart(2,'0')}-${String(n).padStart(2,'0')}`;
+      const head=el('div','head'),add=el('button','add','+');
+      head.append(el('span',i%7==0?'sun':i%7==6?'sat':'',n),add);
+      cell.append(head);
+      (data.days[k]?.items||[]).forEach(it=>cell.append(itemEl(k,it)));
+      cell.style.background=data.days[k]?.bg||'';
+      add.title='일정 추가';
+      add.onclick=e=>{e.stopPropagation();const it={t:'',done:false};get(k).items.push(it);const r=itemEl(k,it);cell.append(r);r.querySelector('.text').focus();save()};
+      cell.onclick=e=>{
+        if(!color||e.target.closest('input,button,.text'))return;
+        get(k).bg=color==='none'?'':color;cell.style.background=get(k).bg;save();
+      };
+    }
+    grid.append(cell);
+  }
+  page.append(h,week,grid);
+  return page;
+}
+function fit(){
+  const z=Math.min(1,(innerWidth-20)/1123);
+  document.querySelectorAll('.page').forEach(p=>p.style.zoom=z);
+}
+function render(){
+  const list=month?[month]:[1,2,3,4,5,6,7,8,9,10,11,12];
+  $('main').replaceChildren(...list.map(pageEl));
+  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===month));
+  $('pageBg').hidden=!month;
+  fit();
+}
+['전체',1,2,3,4,5,6,7,8,9,10,11,12].forEach((v,i)=>{
+  const b=el('button','',i?v+'월':v);b.onclick=()=>{month=i;render()};$('tabs').append(b);
+});
+function pick(c,btn){
+  color=c;
+  document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===btn));
+  document.body.classList.toggle('paint',!!c);
+}
+['none','#fff2b3','#ffd9e2','#d9ecff','#dcf3d6','#eadfff','#ffe2c4'].forEach(c=>{
+  const b=el('button','sw',c==='none'?'×':'');
+  b.style.background=c==='none'?'#fff':c;
+  b.title=c==='none'?'색 지우기':c;
+  b.onclick=()=>pick(color===c?null:c,color===c?null:b);
+  $('colors').append(b);
+});
+const custom=el('input');custom.type='color';custom.id='custom';custom.value='#c8f0ee';custom.title='직접 색 고르기';
+custom.oninput=custom.onclick=()=>pick(custom.value,null);
+$('colors').append(custom);
+$('pageBg').onclick=()=>{
+  if(!color){$('msg').textContent='먼저 색을 골라 주세요.';return}
+  data.pages[month]=color==='none'?'':color;save();render();
+};
+$('export').onclick=()=>{
+  const a=el('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='달력_백업.json';a.click();
+};
+$('import').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!d.days||!d.pages)throw 0;
+    data=d;save();render();$('msg').textContent='백업을 불러왔습니다.';
+  }catch(err){$('msg').textContent='이 달력에서 저장한 백업 파일을 선택해 주세요.'}
+  e.target.value='';
+};
+addEventListener('resize',fit);
+render();
+</script>
+</body>
+</html>
